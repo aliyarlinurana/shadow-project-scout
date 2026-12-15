@@ -1,27 +1,86 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { BadgeCheck, ExternalLink } from "lucide-react";
+import { Copy, Eye } from "lucide-react";
+import { toast } from "sonner";
 
 import { EmptyState, PageHeader, ReadyToPublish } from "@/components/dashboard/parts";
-import { btn, card, infoTag, okTag, tag } from "@/components/site/ui";
+import { ProjectPortfolioCard } from "@/components/portfolio/ProjectPortfolioCard";
+import { btn } from "@/components/site/ui";
 import { useApp } from "@/lib/app-state";
-import { findProject, isComplete, shortDate } from "@/lib/journey";
+import { findProject, isComplete, portfolioUsername } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
+import { copyText, publicPortfolioUrl } from "@/lib/share";
 
 export const Route = createFileRoute("/dashboard/portfolio")({
-  head: () => ({ meta: dashMeta("Portfolio", "Your verified ShadowDev projects.") }),
+  head: () => ({
+    meta: dashMeta(
+      "Portfolio",
+      "Your verified ShadowDev projects and employer-ready public portfolio preview.",
+    ),
+  }),
   component: PortfolioPage,
 });
 
 function PortfolioPage() {
   const { state } = useApp();
-  const published = state.enrollments.filter((e) => e.publishedAt !== null);
-  const waiting = state.enrollments.some((e) => e.publishedAt === null && isComplete(e));
+  const published = state.enrollments.filter((enrollment) => enrollment.publishedAt !== null);
+  const waiting = state.enrollments.some(
+    (enrollment) => enrollment.publishedAt === null && isComplete(enrollment),
+  );
+  const username = portfolioUsername(
+    state.user ?? {
+      fullName: "Student Developer",
+      email: "",
+      university: "",
+      fieldOfStudy: "",
+      level: "",
+    },
+  );
+  const shareUrl = publicPortfolioUrl(username);
+
+  const copyShareLink = async () => {
+    try {
+      await copyText(shareUrl);
+      toast.success("Share link copied", { description: shareUrl });
+    } catch {
+      toast.error("Could not copy the link", {
+        description: "Select the public link below and copy it manually.",
+      });
+    }
+  };
 
   return (
     <>
-      <PageHeader title="Portfolio" text="Projects your mentor approved, published as verified work." />
-      <div className="mt-8 space-y-4">
+      <PageHeader
+        title="Portfolio"
+        text="Projects your mentor approved, presented as verified work employers can review."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Link to="/portfolio/$username" params={{ username }} className={btn.secondary}>
+              <Eye className="size-4" aria-hidden="true" />
+              Preview Public Portfolio
+            </Link>
+            <button type="button" className={btn.primary} onClick={copyShareLink}>
+              <Copy className="size-4" aria-hidden="true" />
+              Copy Share Link
+            </button>
+          </div>
+        }
+      />
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+        <div className="min-w-0">
+          <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
+            Your public portfolio link
+          </p>
+          <p className="mt-1 truncate font-mono text-sm text-foreground" data-testid="share-url">
+            {shareUrl}
+          </p>
+        </div>
+        <span className="text-xs text-muted-foreground">
+          Preview mode · not hosted publicly yet
+        </span>
+      </div>
+      <div className="mt-6 space-y-5">
         <ReadyToPublish />
         {published.length === 0 && !waiting && (
           <EmptyState
@@ -33,54 +92,19 @@ function PortfolioPage() {
             </Link>
           </EmptyState>
         )}
-        <ul className="grid gap-4 md:grid-cols-2">
-          {published.map((e) => {
-            const project = findProject(e.slug);
+        <ul className="grid items-stretch gap-5 lg:grid-cols-2">
+          {published.map((enrollment) => {
+            const project = findProject(enrollment.slug);
             if (!project) return null;
-            const work = e.tasks.at(-1)?.submission;
             return (
-              <li key={e.slug}>
-                <motion.article whileHover={{ y: -4 }} transition={{ duration: 0.2 }} className={`${card} flex h-full flex-col p-6`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className={infoTag}>{project.category}</span>
-                    <span className={okTag}>
-                      <BadgeCheck className="size-3" aria-hidden="true" />
-                      Verified
-                    </span>
-                  </div>
-                  <h2 className="mt-5 text-xl font-semibold text-foreground">{project.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
-                  <ul className="mt-4 flex flex-wrap gap-1.5">
-                    {project.stack.map((s) => (
-                      <li key={s} className={tag}>
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-5 text-sm text-muted-foreground">
-                    <span className="text-foreground">Skills shown:</span> {project.skills.join(", ")}
-                  </p>
-                  <div className="mt-auto pt-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                      <p className="font-mono text-xs text-muted-foreground">
-                        Reviewed by {project.mentor}
-                        {e.publishedAt !== null && ` · ${shortDate(e.publishedAt)}`}
-                      </p>
-                      <div className="flex gap-3 text-sm">
-                        {work?.repoUrl && (
-                          <a href={work.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-foreground hover:text-primary">
-                            Code <ExternalLink className="size-3.5" aria-hidden="true" />
-                          </a>
-                        )}
-                        {work?.demoUrl && (
-                          <a href={work.demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-foreground hover:text-primary">
-                            Live demo <ExternalLink className="size-3.5" aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </motion.article>
+              <li key={enrollment.slug}>
+                <motion.div
+                  whileHover={{ y: -4 }}
+                  transition={{ duration: 0.2 }}
+                  className="h-full"
+                >
+                  <ProjectPortfolioCard project={project} enrollment={enrollment} />
+                </motion.div>
               </li>
             );
           })}

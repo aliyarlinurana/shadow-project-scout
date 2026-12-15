@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Reveal } from "@/components/site/Reveal";
-import { BenefitsGrid, FinalCta } from "@/components/site/sections";
+import { BenefitsGrid, FinalCta, stepIcons } from "@/components/site/sections";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { steps } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
@@ -59,6 +60,41 @@ function AboutPage() {
             </li>
           ))}
         </ul>
+        <section className="mt-24 border-t border-border pt-16" aria-labelledby="our-mission">
+          <Reveal className="max-w-3xl">
+            <p className="font-mono text-xs tracking-widest text-primary uppercase">Our mission</p>
+            <h2 id="our-mission" className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">
+              Learn → Build → Improve → Show → Connect.
+            </h2>
+            <p className="mt-5 leading-relaxed text-muted-foreground">
+              A degree shows what you studied. ShadowDev helps you show what you can do. Our mission
+              is to make the step into a first IT role less mysterious: work to a practical brief,
+              learn from honest review and leave with evidence an employer can understand.
+            </p>
+          </Reveal>
+          <ol className="mt-10 space-y-3">
+            {steps.map((step, index) => {
+              const Icon = stepIcons[step.key];
+              return (
+                <li key={step.key}>
+                  <Reveal
+                    delay={index * 0.05}
+                    className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[auto_130px_minmax(0,1fr)] sm:items-start"
+                  >
+                    <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-background">
+                      <Icon className="size-4 text-primary" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-xs text-muted-foreground">0{index + 1}</p>
+                      <h3 className="mt-1 font-semibold text-foreground">{step.title}</h3>
+                    </div>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{step.detail}</p>
+                  </Reveal>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
         <Reveal className="mt-24 max-w-2xl">
           <h2 className="text-3xl font-bold text-foreground">What you get</h2>
         </Reveal>

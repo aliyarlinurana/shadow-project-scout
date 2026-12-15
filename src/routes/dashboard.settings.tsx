@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/dashboard/parts";
+import { ProfileEditor } from "@/components/dashboard/ProfileEditor";
 import { btn, card } from "@/components/site/ui";
 import {
   AlertDialog,
@@ -17,7 +18,12 @@ import { useApp } from "@/lib/app-state";
 import { dashMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/dashboard/settings")({
-  head: () => ({ meta: dashMeta("Settings", "Manage your ShadowDev account and saved progress.") }),
+  head: () => ({
+    meta: dashMeta(
+      "Settings",
+      "Edit your ShadowDev profile, public username and saved account data.",
+    ),
+  }),
   component: SettingsPage,
 });
 
@@ -54,15 +60,6 @@ function Confirm({
 function SettingsPage() {
   const { state, resetProgress, deleteEverything, signOut } = useApp();
   const rows = [
-    {
-      title: "Profile details",
-      text: "Change your name, university, field of study or level.",
-      control: (
-        <Link to="/dashboard/profile" className={btn.secondary}>
-          Edit profile
-        </Link>
-      ),
-    },
     {
       title: "Reset my progress",
       text: "Leaves every project and clears your tasks, feedback and portfolio. Your profile stays.",
@@ -106,19 +103,30 @@ function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        text="Your account and progress are saved in this browser, on this device."
+        text="Manage your profile, public portfolio username and data saved in this browser."
       />
-      <ul className={`${card} mt-8 divide-y divide-border`}>
-        {rows.map((r) => (
-          <li key={r.title} className="flex flex-wrap items-center justify-between gap-4 p-6">
-            <div className="min-w-0 max-w-xl">
-              <h2 className="text-base font-semibold text-foreground">{r.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{r.text}</p>
-            </div>
-            {r.control}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-8">
+        <ProfileEditor />
+      </div>
+      <section className="mt-10" aria-labelledby="account-data">
+        <h2 id="account-data" className="text-lg font-semibold text-foreground">
+          Account data
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Your account and progress are saved in this browser, on this device.
+        </p>
+        <ul className={`${card} mt-5 divide-y divide-border`}>
+          {rows.map((row) => (
+            <li key={row.title} className="flex flex-wrap items-center justify-between gap-4 p-6">
+              <div className="min-w-0 max-w-xl">
+                <h3 className="text-base font-semibold text-foreground">{row.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{row.text}</p>
+              </div>
+              {row.control}
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

@@ -6,15 +6,17 @@ export type User = {
   university: string;
   fieldOfStudy: string;
   level: string;
+  major?: string;
+  graduationYear?: string;
+  skills?: string[];
+  githubUrl?: string;
+  linkedinUrl?: string;
+  bio?: string;
+  username?: string;
 };
 
 export type TaskStatus =
-  | "not_started"
-  | "in_progress"
-  | "submitted"
-  | "under_review"
-  | "completed"
-  | "needs_improvement";
+  "not_started" | "in_progress" | "submitted" | "under_review" | "completed" | "needs_improvement";
 
 export const statusLabel: Record<TaskStatus, string> = {
   not_started: "Not Started",
@@ -48,6 +50,10 @@ export type Feedback = {
   verdict: "approved" | "changes";
   text: string;
   at: number;
+  /** Optional for reviews saved before structured scorecards were introduced. */
+  score?: number;
+  strengths?: string[];
+  improvements?: string[];
 };
 export type Activity = { id: string; at: number; text: string };
 
@@ -68,7 +74,14 @@ export const REVIEW_MS = 6000;
 const DAY = 24 * 60 * 60 * 1000;
 
 export function emptyState(): AppState {
-  return { user: null, signedIn: false, enrollments: [], feedback: [], activity: [], interested: [] };
+  return {
+    user: null,
+    signedIn: false,
+    enrollments: [],
+    feedback: [],
+    activity: [],
+    interested: [],
+  };
 }
 
 export function findProject(slug: string): Project | undefined {
@@ -105,13 +118,55 @@ export function initials(fullName: string): string {
     .join("");
 }
 
+const usernameCharacters: Record<string, string> = {
+  ə: "a",
+  ı: "i",
+  ğ: "g",
+  ş: "s",
+  ç: "c",
+  ö: "o",
+  ü: "u",
+};
+
+/** Turns a display name or requested username into a stable, URL-safe public slug. */
+export function usernameFromName(value: string): string {
+  const slug = value
+    .trim()
+    .toLowerCase()
+    .split("")
+    .map((character) => usernameCharacters[character] ?? character)
+    .join("")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32)
+    .replace(/-+$/g, "");
+  return slug || "student";
+}
+
+export function portfolioUsername(user: User): string {
+  return user.username?.trim() || usernameFromName(user.fullName);
+}
+
 function cleanUser(u: User): User {
+  const fullName = u.fullName.trim() || DEFAULT_NAME;
   return {
-    fullName: u.fullName.trim() || DEFAULT_NAME,
+    fullName,
     email: u.email.trim(),
     university: u.university.trim(),
     fieldOfStudy: u.fieldOfStudy,
     level: u.level,
+    major: u.major?.trim() ?? "",
+    graduationYear: u.graduationYear?.trim() ?? "",
+    skills: [...new Set((u.skills ?? []).map((skill) => skill.trim()).filter(Boolean))].slice(
+      0,
+      12,
+    ),
+    githubUrl: u.githubUrl?.trim() ?? "",
+    linkedinUrl: u.linkedinUrl?.trim() ?? "",
+    bio: u.bio?.trim() ?? "",
+    username: usernameFromName(u.username || fullName),
   };
 }
 
@@ -122,7 +177,12 @@ export function signUp(state: AppState, user: User, now: number): AppState {
     return { ...state, user: next, signedIn: true };
   }
   const fresh = emptyState();
-  return { ...fresh, user: next, signedIn: true, activity: log(fresh, now, "Created your ShadowDev account") };
+  return {
+    ...fresh,
+    user: next,
+    signedIn: true,
+    activity: log(fresh, now, "Created your ShadowDev account"),
+  };
 }
 
 /** Logging in with the saved email restores that profile; any other email starts a profile named after it. */
@@ -131,7 +191,13 @@ export function logIn(state: AppState, email: string, now: number): AppState {
   const fresh = emptyState();
   return {
     ...fresh,
-    user: { fullName: nameFromEmail(email), email: email.trim(), university: "", fieldOfStudy: "", level: "" },
+    user: {
+      fullName: nameFromEmail(email),
+      email: email.trim(),
+      university: "",
+      fieldOfStudy: "",
+      level: "",
+    },
     signedIn: true,
     activity: log(fresh, now, "Logged in to ShadowDev"),
   };
@@ -152,7 +218,11 @@ export function resetProgress(state: AppState): AppState {
 export function joinProject(state: AppState, slug: string, now: number): AppState {
   const project = findProject(slug);
   if (!project || state.enrollments.some((e) => e.slug === slug)) return state;
-  const tasks: TaskState[] = project.tasks.map(() => ({ status: "not_started", attempts: 0, submission: null }));
+  const tasks: TaskState[] = project.tasks.map(() => ({
+    status: "not_started",
+    attempts: 0,
+    submission: null,
+  }));
   return {
     ...state,
     enrollments: [...state.enrollments, { slug, joinedAt: now, publishedAt: null, tasks }],
@@ -187,7 +257,9 @@ export function startTask(state: AppState, slug: string, index: number, now: num
   const next = withTask(state, slug, index, (t) =>
     t.status === "not_started" ? { ...t, status: "in_progress" } : null,
   );
-  return next ? { ...next, activity: log(state, now, `Started “${taskTitle(slug, index)}”`) } : state;
+  return next
+    ? { ...next, activity: log(state, now, `Started “${taskTitle(slug, index)}”`) }
+    : state;
 }
 
 export const canSubmit = (status: TaskStatus) =>
@@ -204,11 +276,38 @@ function isUrl(value: string) {
   }
 }
 
+export type ProfileErrors = Partial<
+  Record<"fullName" | "email" | "graduationYear" | "githubUrl" | "linkedinUrl" | "username", string>
+>;
+
+/** Profile links are optional, but anything entered must be safe to show on the public portfolio. */
+export function validateProfile(user: User): ProfileErrors {
+  const errors: ProfileErrors = {};
+  if (!user.fullName.trim()) errors.fullName = "Enter your full name.";
+  if (!/^\S+@\S+\.\S+$/.test(user.email.trim())) errors.email = "Enter a valid email address.";
+  if (user.graduationYear && !/^(20\d{2}|2100)$/.test(user.graduationYear.trim())) {
+    errors.graduationYear = "Use a four-digit year, such as 2027.";
+  }
+  if (user.githubUrl?.trim() && !isUrl(user.githubUrl)) {
+    errors.githubUrl = "Enter a full link, starting with https://";
+  }
+  if (user.linkedinUrl?.trim() && !isUrl(user.linkedinUrl)) {
+    errors.linkedinUrl = "Enter a full link, starting with https://";
+  }
+  const username = portfolioUsername(user);
+  if (!/^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])?$/.test(username)) {
+    errors.username = "Use 3–32 lowercase letters, numbers or hyphens.";
+  }
+  return errors;
+}
+
 /** A repository link and a description are required; the live demo is optional but must be a link. */
 export function validateSubmission(v: SubmissionValues): SubmissionErrors {
   const errors: SubmissionErrors = {};
-  if (!isUrl(v.repoUrl)) errors.repoUrl = "Enter the full link to your repository, starting with https://";
-  if (v.demoUrl.trim() && !isUrl(v.demoUrl)) errors.demoUrl = "Enter a full link, starting with https://";
+  if (!isUrl(v.repoUrl))
+    errors.repoUrl = "Enter the full link to your repository, starting with https://";
+  if (v.demoUrl.trim() && !isUrl(v.demoUrl))
+    errors.demoUrl = "Enter a full link, starting with https://";
   if (!v.description.trim()) errors.description = "Describe what you built for this task.";
   return errors;
 }
@@ -225,7 +324,9 @@ export function submitTask(
       ? { status: "submitted", attempts: t.attempts + 1, submission: { ...values, at: now } }
       : null,
   );
-  return next ? { ...next, activity: log(state, now, `Submitted “${taskTitle(slug, index)}”`) } : state;
+  return next
+    ? { ...next, activity: log(state, now, `Submitted “${taskTitle(slug, index)}”`) }
+    : state;
 }
 
 const approvals = [
@@ -237,6 +338,57 @@ const approvals = [
 ];
 const changesRequest =
   "“{t}” is close, but not ready yet. Handle the empty and error states, remove leftover debug code and explain in your submission how you tested it. Resubmit when that's done.";
+
+const taskStrengths = [
+  "The foundation is clear, with reproducible setup and useful documentation.",
+  "The main workflow is well structured and the important states are easy to follow.",
+  "The implementation addresses the core brief and connects the data flow cleanly.",
+  "The feature is integrated carefully with the rest of the project.",
+  "The testing and handoff notes make the finished work straightforward to verify.",
+];
+
+const nextSteps = [
+  "Add a short architecture note as the codebase grows.",
+  "Keep refining keyboard and small-screen behaviour.",
+  "Add an explicit error state and document the edge cases you tested.",
+  "Include one integration test for the complete user flow.",
+  "Keep the README and deployed demo in step with future changes.",
+];
+
+export type Scorecard = { score: number; strengths: string[]; improvements: string[] };
+
+function makeScorecard(taskIndex: number, changes: boolean, attempts: number): Scorecard {
+  if (changes) {
+    return {
+      score: 6,
+      strengths: [
+        "The main workflow is in place.",
+        "Your submission explains the intended approach.",
+      ],
+      improvements: [
+        "Handle empty and error states before resubmitting.",
+        "Remove debug code and explain exactly how you tested the changes.",
+      ],
+    };
+  }
+  return {
+    score: Math.min(10, 8 + (attempts > 1 ? 1 : 0) + (taskIndex === 4 ? 1 : 0)),
+    strengths: [taskStrengths[taskIndex] ?? taskStrengths[1] ?? "The submission meets the brief."],
+    improvements: [
+      nextSteps[taskIndex] ?? nextSteps[1] ?? "Keep documenting your technical decisions.",
+    ],
+  };
+}
+
+/** Supplies the same complete scorecard to older locally saved reviews too. */
+export function reviewScorecard(feedback: Feedback): Scorecard {
+  const fallback = makeScorecard(feedback.taskIndex, feedback.verdict === "changes", 1);
+  return {
+    score: feedback.score ?? fallback.score,
+    strengths: feedback.strengths ?? fallback.strengths,
+    improvements: feedback.improvements ?? fallback.improvements,
+  };
+}
 
 /**
  * Stands in for the mentor: moves Submitted to Under Review, then reviews it. The first submission
@@ -256,7 +408,10 @@ export function advance(state: AppState, now: number): AppState {
           status: changes ? "needs_improvement" : "completed",
         }));
         if (!reviewed) return;
-        const text = (changes ? changesRequest : (approvals[i] ?? approvals[1] ?? "")).replace("{t}", title);
+        const text = (changes ? changesRequest : (approvals[i] ?? approvals[1] ?? "")).replace(
+          "{t}",
+          title,
+        );
         const feedback: Feedback = {
           id: `${e.slug}-${i}-${t.attempts}`,
           slug: e.slug,
@@ -264,11 +419,16 @@ export function advance(state: AppState, now: number): AppState {
           verdict: changes ? "changes" : "approved",
           text,
           at: now,
+          ...makeScorecard(i, changes, t.attempts),
         };
         next = {
           ...reviewed,
           feedback: [feedback, ...next.feedback],
-          activity: log(next, now, changes ? `Mentor asked for changes on “${title}”` : `Mentor approved “${title}”`),
+          activity: log(
+            next,
+            now,
+            changes ? `Mentor asked for changes on “${title}”` : `Mentor approved “${title}”`,
+          ),
         };
       } else if (t.status === "submitted" && now - sent >= SUBMITTED_MS) {
         next = withTask(next, e.slug, i, (x) => ({ ...x, status: "under_review" })) ?? next;
@@ -287,10 +447,16 @@ export function hasOpenReview(state: AppState): boolean {
 export function progressOf(e: Enrollment) {
   const total = e.tasks.length;
   const done = e.tasks.filter((t) => t.status === "completed").length;
-  return { done, total, remaining: total - done, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
+  return {
+    done,
+    total,
+    remaining: total - done,
+    percent: total === 0 ? 0 : Math.round((done / total) * 100),
+  };
 }
 
-export const isComplete = (e: Enrollment) => e.tasks.length > 0 && e.tasks.every((t) => t.status === "completed");
+export const isComplete = (e: Enrollment) =>
+  e.tasks.length > 0 && e.tasks.every((t) => t.status === "completed");
 
 /** Only a project whose every task the mentor approved can go to the portfolio. */
 export function publishProject(state: AppState, slug: string, now: number): AppState {
@@ -299,7 +465,11 @@ export function publishProject(state: AppState, slug: string, now: number): AppS
   return {
     ...state,
     enrollments: state.enrollments.map((x) => (x.slug === slug ? { ...x, publishedAt: now } : x)),
-    activity: log(state, now, `Published ${findProject(slug)?.title ?? "a project"} to your portfolio`),
+    activity: log(
+      state,
+      now,
+      `Published ${findProject(slug)?.title ?? "a project"} to your portfolio`,
+    ),
   };
 }
 
@@ -334,7 +504,9 @@ export function upcomingDeadlines(state: AppState) {
   return state.enrollments
     .flatMap((e) =>
       e.tasks.flatMap((t, index) =>
-        t.status === "completed" ? [] : [{ slug: e.slug, index, status: t.status, due: dueDate(e, index) }],
+        t.status === "completed"
+          ? []
+          : [{ slug: e.slug, index, status: t.status, due: dueDate(e, index) }],
       ),
     )
     .sort((a, b) => a.due - b.due);
@@ -352,4 +524,12 @@ export function timeAgo(at: number, now: number): string {
 
 export function shortDate(at: number): string {
   return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+export function fullDate(at: number): string {
+  return new Date(at).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }

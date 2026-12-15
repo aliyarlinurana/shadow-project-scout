@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AppStateProvider } from "../lib/app-state";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -84,10 +85,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ShadowDev — Real IT experience, mentorship and a verified portfolio" },
-      { name: "description", content: "ShadowDev helps final-year IT students and graduates work on real-world projects, get mentor feedback and build a verified portfolio." },
+      {
+        name: "description",
+        content:
+          "ShadowDev helps final-year IT students and graduates work on real-world projects, get mentor feedback and build a verified portfolio.",
+      },
       { name: "author", content: "ShadowDev" },
       { property: "og:title", content: "ShadowDev" },
-      { property: "og:description", content: "Real-world IT projects, professional mentorship and a verified portfolio." },
+      {
+        property: "og:description",
+        content: "Real-world IT projects, professional mentorship and a verified portfolio.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -134,6 +142,7 @@ function RootComponent() {
       <MotionConfig reducedMotion="user">
         <AppStateProvider>
           <Outlet />
+          <Toaster position="bottom-right" />
         </AppStateProvider>
       </MotionConfig>
     </QueryClientProvider>
