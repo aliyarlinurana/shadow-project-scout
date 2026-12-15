@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Dark-only theme: tokens live in `:root` of src/styles.css (no light palette); components use semantic tokens (`border-border-strong`, `text-info`, …), never raw colors. Why: the brand is a single obsidian look.
+- Shared class strings for buttons, tags and cards live in src/components/site/ui.ts. Why: one place to restyle them.
+- Public pages wrap their content in `SiteLayout` (navbar + footer); the dashboard has its own header. Why: a pathless layout would collide with index.tsx on `/`.
+- Site copy and demo data (projects, steps, mentors, Aysel's tasks) live in src/lib/content.ts. Why: the dashboard and the hero preview share it.
+- Animation uses framer-motion; scroll reveals go through `Reveal`. Reduced motion is handled once by `MotionConfig` in __root.tsx.
+- Sign-in is a demo: login, sign-up and "Get Started" navigate to /dashboard as the demo student; there are no accounts yet.
