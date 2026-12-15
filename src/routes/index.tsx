@@ -58,7 +58,7 @@ function Index() {
             take the next step toward your IT career.
           </motion.p>
           <motion.div variants={item} className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link to="/dashboard" className={btn.primaryLg}>
+            <Link to="/signup" className={btn.primaryLg}>
               Get Started
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { AuthShell, Field, inputClass } from "@/components/site/Field";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { btn } from "@/components/site/ui";
+import { useApp } from "@/lib/app-state";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
@@ -15,12 +16,18 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { logIn } = useApp();
+  const [email, setEmail] = useState("");
   const [showReset, setShowReset] = useState(false);
 
+  const enter = (address: string) => {
+    logIn(address);
+    void navigate({ to: "/dashboard" });
+  };
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Demo: any credentials open the dashboard as the demo student.
-    void navigate({ to: "/dashboard" });
+    // No passwords are stored yet: the email picks the profile saved in this browser.
+    enter(email);
   };
 
   return (
@@ -39,7 +46,7 @@ function LoginPage() {
       >
         <form onSubmit={onSubmit} className="space-y-5">
           <Field id="email" label="Email">
-            <input id="email" type="email" required autoComplete="email" className={inputClass} placeholder="you@example.com" />
+            <input id="email" type="email" required autoComplete="email" className={inputClass} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Field id="password" label="Password">
             <input id="password" type="password" required autoComplete="current-password" className={inputClass} />
@@ -55,15 +62,15 @@ function LoginPage() {
           </div>
           {showReset && (
             <p role="status" className="rounded-md border border-info/30 bg-info/10 p-3 text-sm text-foreground">
-              Password reset isn't available in this demo yet. Enter any email and password to log in.
+              Password reset isn't available yet. For now, your email alone opens your dashboard.
             </p>
           )}
           <button type="submit" className={`${btn.primary} w-full`}>
             Login
           </button>
-          <p className="text-center font-mono text-xs text-muted-foreground">
-            Demo — you'll enter as student Aysel.
-          </p>
+          <button type="button" className={`${btn.secondary} w-full`} onClick={() => enter("")}>
+            Quick demo access
+          </button>
         </form>
       </AuthShell>
     </SiteLayout>

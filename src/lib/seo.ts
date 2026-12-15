@@ -8,3 +8,8 @@ export function pageMeta(title: string, description: string) {
     { name: "twitter:card", content: "summary_large_image" },
   ];
 }
+
+/** Dashboard pages are private to the student, so they stay out of search results. */
+export function dashMeta(page: string, description: string) {
+  return [...pageMeta(`${page} — ShadowDev`, description), { name: "robots", content: "noindex" }];
+}

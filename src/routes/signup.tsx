@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { AuthShell, Field, inputClass } from "@/components/site/Field";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { btn } from "@/components/site/ui";
+import { useApp } from "@/lib/app-state";
+import { fieldsOfStudy, levels } from "@/lib/content";
 import { pageMeta } from "@/lib/seo";
 import { validateSignup, type SignupErrors, type SignupValues } from "@/lib/signup";
 
@@ -17,16 +19,6 @@ export const Route = createFileRoute("/signup")({
   component: SignupPage,
 });
 
-const fields = [
-  "Computer Science",
-  "Software Engineering",
-  "Information Technology",
-  "Information Security",
-  "Data Science",
-  "Other",
-];
-const levels = ["Final-year student", "Recent graduate", "Other"];
-
 const empty: SignupValues = {
   fullName: "",
   email: "",
@@ -39,6 +31,7 @@ const empty: SignupValues = {
 
 function SignupPage() {
   const navigate = useNavigate();
+  const { signUp } = useApp();
   const [values, setValues] = useState<SignupValues>(empty);
   const [errors, setErrors] = useState<SignupErrors>({});
 
@@ -49,7 +42,16 @@ function SignupPage() {
     e.preventDefault();
     const next = validateSignup(values);
     setErrors(next);
-    if (Object.keys(next).length === 0) void navigate({ to: "/dashboard" });
+    if (Object.keys(next).length > 0) return;
+    // The password is checked but never stored: accounts live in this browser only.
+    signUp({
+      fullName: values.fullName,
+      email: values.email,
+      university: values.university,
+      fieldOfStudy: values.fieldOfStudy,
+      level: values.level,
+    });
+    void navigate({ to: "/dashboard" });
   };
 
   return (
@@ -88,7 +90,7 @@ function SignupPage() {
             <Field id="fieldOfStudy" label="Field of Study" error={errors.fieldOfStudy}>
               <select id="fieldOfStudy" className={inputClass} value={values.fieldOfStudy} onChange={set("fieldOfStudy")}>
                 <option value="">Select…</option>
-                {fields.map((f) => (
+                {fieldsOfStudy.map((f) => (
                   <option key={f} value={f}>
                     {f}
                   </option>

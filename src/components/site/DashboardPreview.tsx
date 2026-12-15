@@ -3,6 +3,8 @@ import { useState } from "react";
 
 import { ProgressBar, TaskList, useDemoTasks } from "@/components/dashboard/demo";
 import { demoFeedback, demoPortfolio, demoStudent } from "@/lib/content";
+import { useApp } from "@/lib/app-state";
+import { firstName } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 
 import { okTag, tag } from "./ui";
@@ -18,6 +20,8 @@ type TabId = (typeof tabs)[number]["id"];
 export function DashboardPreview() {
   const [tab, setTab] = useState<TabId>("overview");
   const { tasks, toggle, done, total, progress } = useDemoTasks();
+  const { state } = useApp();
+  const name = state.signedIn && state.user ? firstName(state.user.fullName) : null;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card text-left">
@@ -63,7 +67,7 @@ export function DashboardPreview() {
         <div role="tabpanel" className="min-h-[380px] p-5 sm:p-6">
           {tab === "overview" && (
             <>
-              <p className="text-sm text-muted-foreground">Welcome back, {demoStudent.name}</p>
+              <p className="text-sm text-muted-foreground">Welcome back{name ? `, ${name}` : ""}!</p>
               <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
                 <h3 className="text-lg font-semibold text-foreground">{demoStudent.project}</h3>
                 <p className="font-mono text-xs text-muted-foreground">

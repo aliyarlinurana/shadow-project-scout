@@ -12,6 +12,7 @@ import { MotionConfig } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { AppStateProvider } from "../lib/app-state";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -131,7 +132,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <MotionConfig reducedMotion="user">
-        <Outlet />
+        <AppStateProvider>
+          <Outlet />
+        </AppStateProvider>
       </MotionConfig>
     </QueryClientProvider>
   );

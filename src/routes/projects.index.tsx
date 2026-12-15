@@ -11,7 +11,7 @@ export const Route = createFileRoute("/projects/")({
   head: () => ({
     meta: pageMeta(
       "Projects — ShadowDev",
-      "Explore real-world web and mobile projects with clear tech stacks, difficulty levels and estimated durations.",
+      "Explore real-world web, mobile, design and data projects with clear tech stacks, difficulty levels and estimated durations.",
     ),
   }),
   component: ProjectsPage,

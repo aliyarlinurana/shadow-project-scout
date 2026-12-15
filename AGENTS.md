@@ -32,7 +32,9 @@ use the editor.
 ## Project rules
 - Dark-only theme: tokens live in `:root` of src/styles.css (no light palette); components use semantic tokens (`border-border-strong`, `text-info`, …), never raw colors. Why: the brand is a single obsidian look.
 - Shared class strings for buttons, tags and cards live in src/components/site/ui.ts. Why: one place to restyle them.
-- Public pages wrap their content in `SiteLayout` (navbar + footer); the dashboard has its own header. Why: a pathless layout would collide with index.tsx on `/`.
-- Site copy and demo data (projects, steps, mentors, Aysel's tasks) live in src/lib/content.ts. Why: the dashboard and the hero preview share it.
+- Public pages wrap their content in `SiteLayout` (navbar + footer); dashboard pages are children of the src/routes/dashboard.tsx layout (sidebar + top bar), which sends signed-out visitors to /login. Why: a pathless layout would collide with index.tsx on `/`.
+- Site copy and catalog data (projects, mentors, opportunities) live in src/lib/content.ts; its `demo*` exports feed only the home-page preview. Why: public pages and the dashboard share one catalog.
 - Animation uses framer-motion; scroll reveals go through `Reveal`. Reduced motion is handled once by `MotionConfig` in __root.tsx.
-- Sign-in is a demo: login, sign-up and "Get Started" navigate to /dashboard as the demo student; there are no accounts yet.
+- Accounts are local-only: the student's profile and whole journey are one `AppState`, held by `AppStateProvider` (src/lib/app-state.tsx, mounted in __root.tsx) and saved to localStorage; passwords are never stored. Why: the user asked for Context + localStorage.
+- Every AppState change is a pure function in src/lib/journey.ts that takes `now`; components call the provider's actions and derive numbers with journey.ts selectors, never by hand. Why: one tested source for progress and KPIs.
+- Mentor review is simulated by `advance()` in journey.ts on a timer in the provider. Why: there is no mentor side yet.

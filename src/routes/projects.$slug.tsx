@@ -70,9 +70,9 @@ function ProjectPage() {
             <h2 className="mt-12 text-xl font-semibold text-foreground">Project tasks</h2>
             <ol className="mt-5 divide-y divide-border rounded-xl border border-border bg-card">
               {project.tasks.map((t, i) => (
-                <li key={t} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 px-5 py-4">
+                <li key={t.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 px-5 py-4">
                   <span className="font-mono text-xs leading-6 text-muted-foreground">0{i + 1}</span>
-                  <span className="text-sm leading-6 text-foreground">{t}</span>
+                  <span className="text-sm leading-6 text-foreground">{t.title}</span>
                 </li>
               ))}
             </ol>

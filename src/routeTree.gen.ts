@@ -16,8 +16,18 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MentorsRouteImport } from './routes/mentors'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardFeedbackRouteImport } from './routes/dashboard.feedback'
+import { Route as DashboardOpportunitiesRouteImport } from './routes/dashboard.opportunities'
+import { Route as DashboardPortfolioRouteImport } from './routes/dashboard.portfolio'
+import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
+import { Route as DashboardProjectsRouteImport } from './routes/dashboard.projects'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as DashboardTasksRouteImport } from './routes/dashboard.tasks'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as DashboardExploreIndexRouteImport } from './routes/dashboard.explore.index'
+import { Route as DashboardExploreSlugRouteImport } from './routes/dashboard.explore.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +64,46 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFeedbackRoute = DashboardFeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardOpportunitiesRoute = DashboardOpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPortfolioRoute = DashboardPortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProfileRoute = DashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProjectsRoute = DashboardProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardTasksRoute = DashboardTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -64,40 +114,79 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardExploreIndexRoute = DashboardExploreIndexRouteImport.update({
+  id: '/explore/',
+  path: '/explore/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardExploreSlugRoute = DashboardExploreSlugRouteImport.update({
+  id: '/explore/$slug',
+  path: '/explore/$slug',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/mentors': typeof MentorsRoute
   '/signup': typeof SignupRoute
+  '/dashboard/feedback': typeof DashboardFeedbackRoute
+  '/dashboard/opportunities': typeof DashboardOpportunitiesRoute
+  '/dashboard/portfolio': typeof DashboardPortfolioRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/projects': typeof DashboardProjectsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/tasks': typeof DashboardTasksRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/dashboard/explore/$slug': typeof DashboardExploreSlugRoute
+  '/dashboard/explore/': typeof DashboardExploreIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/dashboard': typeof DashboardRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/mentors': typeof MentorsRoute
   '/signup': typeof SignupRoute
+  '/dashboard/feedback': typeof DashboardFeedbackRoute
+  '/dashboard/opportunities': typeof DashboardOpportunitiesRoute
+  '/dashboard/portfolio': typeof DashboardPortfolioRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/projects': typeof DashboardProjectsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/tasks': typeof DashboardTasksRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/dashboard': typeof DashboardIndexRoute
   '/projects': typeof ProjectsIndexRoute
+  '/dashboard/explore/$slug': typeof DashboardExploreSlugRoute
+  '/dashboard/explore': typeof DashboardExploreIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/mentors': typeof MentorsRoute
   '/signup': typeof SignupRoute
+  '/dashboard/feedback': typeof DashboardFeedbackRoute
+  '/dashboard/opportunities': typeof DashboardOpportunitiesRoute
+  '/dashboard/portfolio': typeof DashboardPortfolioRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/projects': typeof DashboardProjectsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/tasks': typeof DashboardTasksRoute
   '/projects/$slug': typeof ProjectsSlugRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/dashboard/explore/$slug': typeof DashboardExploreSlugRoute
+  '/dashboard/explore/': typeof DashboardExploreIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -109,19 +198,38 @@ export interface FileRouteTypes {
     | '/login'
     | '/mentors'
     | '/signup'
+    | '/dashboard/feedback'
+    | '/dashboard/opportunities'
+    | '/dashboard/portfolio'
+    | '/dashboard/profile'
+    | '/dashboard/projects'
+    | '/dashboard/settings'
+    | '/dashboard/tasks'
     | '/projects/$slug'
+    | '/dashboard/'
     | '/projects/'
+    | '/dashboard/explore/$slug'
+    | '/dashboard/explore/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/dashboard'
     | '/how-it-works'
     | '/login'
     | '/mentors'
     | '/signup'
+    | '/dashboard/feedback'
+    | '/dashboard/opportunities'
+    | '/dashboard/portfolio'
+    | '/dashboard/profile'
+    | '/dashboard/projects'
+    | '/dashboard/settings'
+    | '/dashboard/tasks'
     | '/projects/$slug'
+    | '/dashboard'
     | '/projects'
+    | '/dashboard/explore/$slug'
+    | '/dashboard/explore'
   id:
     | '__root__'
     | '/'
@@ -131,14 +239,24 @@ export interface FileRouteTypes {
     | '/login'
     | '/mentors'
     | '/signup'
+    | '/dashboard/feedback'
+    | '/dashboard/opportunities'
+    | '/dashboard/portfolio'
+    | '/dashboard/profile'
+    | '/dashboard/projects'
+    | '/dashboard/settings'
+    | '/dashboard/tasks'
     | '/projects/$slug'
+    | '/dashboard/'
     | '/projects/'
+    | '/dashboard/explore/$slug'
+    | '/dashboard/explore/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  DashboardRoute: typeof DashboardRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   MentorsRoute: typeof MentorsRoute
@@ -198,6 +316,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/feedback': {
+      id: '/dashboard/feedback'
+      path: '/feedback'
+      fullPath: '/dashboard/feedback'
+      preLoaderRoute: typeof DashboardFeedbackRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/opportunities': {
+      id: '/dashboard/opportunities'
+      path: '/opportunities'
+      fullPath: '/dashboard/opportunities'
+      preLoaderRoute: typeof DashboardOpportunitiesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/portfolio': {
+      id: '/dashboard/portfolio'
+      path: '/portfolio'
+      fullPath: '/dashboard/portfolio'
+      preLoaderRoute: typeof DashboardPortfolioRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/profile': {
+      id: '/dashboard/profile'
+      path: '/profile'
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof DashboardProfileRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/projects': {
+      id: '/dashboard/projects'
+      path: '/projects'
+      fullPath: '/dashboard/projects'
+      preLoaderRoute: typeof DashboardProjectsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/tasks': {
+      id: '/dashboard/tasks'
+      path: '/tasks'
+      fullPath: '/dashboard/tasks'
+      preLoaderRoute: typeof DashboardTasksRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/projects/': {
       id: '/projects/'
       path: '/projects'
@@ -212,13 +386,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/explore/': {
+      id: '/dashboard/explore/'
+      path: '/explore'
+      fullPath: '/dashboard/explore/'
+      preLoaderRoute: typeof DashboardExploreIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/explore/$slug': {
+      id: '/dashboard/explore/$slug'
+      path: '/explore/$slug'
+      fullPath: '/dashboard/explore/$slug'
+      preLoaderRoute: typeof DashboardExploreSlugRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
+
+interface DashboardRouteChildren {
+  DashboardFeedbackRoute: typeof DashboardFeedbackRoute
+  DashboardOpportunitiesRoute: typeof DashboardOpportunitiesRoute
+  DashboardPortfolioRoute: typeof DashboardPortfolioRoute
+  DashboardProfileRoute: typeof DashboardProfileRoute
+  DashboardProjectsRoute: typeof DashboardProjectsRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardTasksRoute: typeof DashboardTasksRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardExploreSlugRoute: typeof DashboardExploreSlugRoute
+  DashboardExploreIndexRoute: typeof DashboardExploreIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardFeedbackRoute: DashboardFeedbackRoute,
+  DashboardOpportunitiesRoute: DashboardOpportunitiesRoute,
+  DashboardPortfolioRoute: DashboardPortfolioRoute,
+  DashboardProfileRoute: DashboardProfileRoute,
+  DashboardProjectsRoute: DashboardProjectsRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardTasksRoute: DashboardTasksRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+  DashboardExploreSlugRoute: DashboardExploreSlugRoute,
+  DashboardExploreIndexRoute: DashboardExploreIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  DashboardRoute: DashboardRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   MentorsRoute: MentorsRoute,
