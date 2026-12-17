@@ -8,7 +8,7 @@ import { opportunities } from "@/lib/content";
 import { findProject } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/opportunities")({
+export const Route = createFileRoute("/_authenticated/dashboard/opportunities")({
   head: () => ({ meta: dashMeta("Opportunities", "Junior roles and internships that match your verified ShadowDev portfolio.") }),
   component: OpportunitiesPage,
 });

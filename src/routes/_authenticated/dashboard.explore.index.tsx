@@ -18,7 +18,7 @@ const searchSchema = z.object({
 });
 type FilterKey = keyof z.infer<typeof searchSchema>;
 
-export const Route = createFileRoute("/dashboard/explore/")({
+export const Route = createFileRoute("/_authenticated/dashboard/explore/")({
   validateSearch: searchSchema,
   head: () => ({ meta: dashMeta("Explore Projects", "Filter ShadowDev projects by category, difficulty, technology and duration.") }),
   component: ExplorePage,

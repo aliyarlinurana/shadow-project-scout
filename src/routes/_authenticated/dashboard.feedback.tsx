@@ -7,7 +7,7 @@ import { useApp } from "@/lib/app-state";
 import { findProject, reviewScorecard, timeAgo } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/feedback")({
+export const Route = createFileRoute("/_authenticated/dashboard/feedback")({
   head: () => ({
     meta: dashMeta(
       "Feedback",

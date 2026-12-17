@@ -8,7 +8,7 @@ import { useApp } from "@/lib/app-state";
 import { findProject, isComplete, progressOf } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/projects")({
+export const Route = createFileRoute("/_authenticated/dashboard/projects")({
   head: () => ({ meta: dashMeta("My Projects", "The ShadowDev projects you joined and how far along each one is.") }),
   component: MyProjectsPage,
 });

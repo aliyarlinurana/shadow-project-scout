@@ -7,7 +7,7 @@ import { mentors, projects } from "@/lib/content";
 import { initials } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/explore/$slug")({
+export const Route = createFileRoute("/_authenticated/dashboard/explore/$slug")({
   loader: ({ params }) => {
     const project = projects.find((p) => p.slug === params.slug);
     if (!project) throw notFound();

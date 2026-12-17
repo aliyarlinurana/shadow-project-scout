@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797508124831,
+      "tag": "0000_create_micro_gigs_platform",
+      "breakpoints": true
+    }
+  ]
+}

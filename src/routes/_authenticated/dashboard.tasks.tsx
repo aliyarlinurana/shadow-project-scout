@@ -12,7 +12,7 @@ import { useApp } from "@/lib/app-state";
 import { canSubmit, dueDate, findProject, progressOf, shortDate } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/tasks")({
+export const Route = createFileRoute("/_authenticated/dashboard/tasks")({
   validateSearch: z.object({
     project: z.string().optional(),
     task: z.coerce.number().int().min(0).max(4).optional(),

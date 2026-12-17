@@ -8,7 +8,7 @@ import { useApp } from "@/lib/app-state";
 import { initials, kpis, type User } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/profile")({
+export const Route = createFileRoute("/_authenticated/dashboard/profile")({
   head: () => ({
     meta: dashMeta(
       "Profile",

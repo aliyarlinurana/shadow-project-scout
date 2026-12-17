@@ -17,7 +17,7 @@ import {
 import { useApp } from "@/lib/app-state";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/settings")({
+export const Route = createFileRoute("/_authenticated/dashboard/settings")({
   head: () => ({
     meta: dashMeta(
       "Settings",

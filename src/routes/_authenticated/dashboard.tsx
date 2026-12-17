@@ -1,33 +1,28 @@
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { useEffect } from "react";
 
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
-import { isActivePath, navItems } from "@/components/dashboard/nav";
+import { isActivePath, navItemsForRole } from "@/components/dashboard/nav";
 import { btn, EASE } from "@/components/site/ui";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useApp } from "@/lib/app-state";
 import { findProject, initials } from "@/lib/journey";
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardLayout,
 });
 
 function DashboardLayout() {
-  const { state, ready } = useApp();
-  const navigate = useNavigate();
+  const { state, ready, role } = useApp();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const user = state.signedIn ? state.user : null;
 
-  useEffect(() => {
-    if (ready && !user) void navigate({ to: "/login", replace: true });
-  }, [ready, user, navigate]);
-
-  // Nothing personal renders until the saved account has been read in the browser.
+  // Nothing personal renders until the Cloud account and profile have loaded.
   if (!ready || !user) return <div className="min-h-screen bg-background" />;
 
-  const page = navItems.find((item) => isActivePath(pathname, item.to));
+  const items = navItemsForRole(role);
+  const page = items.find((item) => isActivePath(pathname, item.to));
   const detail = pathname.startsWith("/dashboard/explore/")
     ? findProject(pathname.split("/").filter(Boolean).at(-1) ?? "")?.title
     : undefined;
@@ -77,9 +72,9 @@ function DashboardLayout() {
                 {user.fieldOfStudy && <span className="text-muted-foreground"> — {user.fieldOfStudy}</span>}
               </span>
             </Link>
-            <Link to="/dashboard/explore" className={`${btn.primary} h-9 shrink-0 px-3`} aria-label="Find a project">
+            <Link to="/dashboard/gigs" search={{ tab: "board" }} className={`${btn.primary} h-9 shrink-0 px-3`} aria-label="Find a micro-gig">
               <Plus className="size-4" aria-hidden="true" />
-              <span className="hidden md:inline">Find a project</span>
+              <span className="hidden md:inline">Find a micro-gig</span>
             </Link>
           </header>
           <motion.main

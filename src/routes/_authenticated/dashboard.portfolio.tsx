@@ -11,7 +11,7 @@ import { findProject, isComplete, portfolioUsername } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 import { copyText, publicPortfolioUrl } from "@/lib/share";
 
-export const Route = createFileRoute("/dashboard/portfolio")({
+export const Route = createFileRoute("/_authenticated/dashboard/portfolio")({
   head: () => ({
     meta: dashMeta(
       "Portfolio",

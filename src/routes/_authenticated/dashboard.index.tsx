@@ -9,7 +9,7 @@ import { mentors } from "@/lib/content";
 import { findProject, firstName, initials, kpis, progressOf, shortDate, timeAgo, upcomingDeadlines } from "@/lib/journey";
 import { dashMeta } from "@/lib/seo";
 
-export const Route = createFileRoute("/dashboard/")({
+export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({ meta: dashMeta("Overview", "Your ShadowDev projects, tasks, mentor feedback and portfolio at a glance.") }),
   component: OverviewPage,
 });

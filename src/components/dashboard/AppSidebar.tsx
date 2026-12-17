@@ -16,11 +16,11 @@ import {
 } from "@/components/ui/sidebar";
 import { useApp } from "@/lib/app-state";
 
-import { isActivePath, navItems } from "./nav";
+import { isActivePath, navItemsForRole } from "./nav";
 
 export function AppSidebar() {
   const { state, setOpenMobile } = useSidebar();
-  const { signOut } = useApp();
+  const { signOut, role } = useApp();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const collapsed = state === "collapsed";
 
@@ -35,7 +35,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
+              {navItemsForRole(role).map((item) => (
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
                     asChild
