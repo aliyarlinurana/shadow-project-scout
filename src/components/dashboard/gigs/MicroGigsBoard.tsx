@@ -16,7 +16,7 @@ import {
   type GigBoardData,
 } from "@/lib/micro-gigs";
 
-export function MicroGigsBoard({ data, initialGigId }: { data: GigBoardData; initialGigId?: string }) {
+export function MicroGigsBoard({ data, initialGigId }: { data: GigBoardData; initialGigId?: string | undefined }) {
   const claim = useServerFn(claimMicroGig);
   const queryClient = useQueryClient();
   const initialGig = data.gigs.find((gig) => gig.id === initialGigId && gig.claimedBy === data.userId);

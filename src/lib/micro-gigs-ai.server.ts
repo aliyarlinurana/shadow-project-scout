@@ -80,7 +80,6 @@ export async function evaluateSubmission(
     let output = "";
     for await (const event of stream) {
       if (event.type === "response.output_text.delta") output += event.delta;
-      if (event.type === "response.failed") throw new Error("The AI review failed");
     }
     const parsed = evaluationSchema.parse(JSON.parse(output));
     const criteria = [...parsed.criteria].sort((a, b) => a.index - b.index);
@@ -126,7 +125,6 @@ export async function generateAcceptanceCriteria(request: string): Promise<strin
     let output = "";
     for await (const event of stream) {
       if (event.type === "response.output_text.delta") output += event.delta;
-      if (event.type === "response.failed") throw new Error("Criteria generation failed");
     }
     return generatedCriteriaSchema.parse(JSON.parse(output)).criteria;
   } catch (error) {

@@ -27,7 +27,7 @@ function ClaimCountdown({ deadline }: { deadline: string }) {
   );
 }
 
-export function SubmissionWorkspace({ gig, previous }: { gig: Gig; previous?: Submission }) {
+export function SubmissionWorkspace({ gig, previous }: { gig: Gig; previous?: Submission | undefined }) {
   const runCheck = useServerFn(runAiPrecheck);
   const queryClient = useQueryClient();
   const [repoUrl, setRepoUrl] = useState(previous?.repoUrl ?? "");
